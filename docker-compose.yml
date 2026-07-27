@@ -1,0 +1,6 @@
+services:
+  app:
+    build: .
+    network_mode: host  # Forces compose to bypass the bridge proxy and use podman run style networking
+    environment:
+      - MONGO_URI=${MONGO_URI}
