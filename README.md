@@ -36,6 +36,24 @@ To stop the test:
 podman-compose down
 ```
 
+## Purpose of the Mongoose test
+
+This small Mongoose script is used to compare MongoDB connectivity with `podman run` and `podman-compose`. If the connection works with `podman run` but fails or times out with `podman-compose`, the test shows that the problem is the Compose network rather than Mongoose, the connection string, or DigitalOcean MongoDB.
+
+Podman Compose normally creates a separate bridge network. In this setup, that network can use a different route or public egress IP, which may not be accepted by DigitalOcean's trusted sources. Adding the following setting makes the Compose container use the host network path instead:
+
+```yaml
+network_mode: host
+```
+
+This makes `podman-compose` behave like the working host-network test and is necessary here to avoid the Compose bridge that blocks the MongoDB connection.
+
+Result summary:
+
+- `podman run` works but `podman-compose` fails: the Compose network is the likely cause, so use `network_mode: host`.
+- Both fail: check the MongoDB URI, TLS, DNS, firewall, and DigitalOcean trusted sources.
+- Both work: investigate the original application's configuration.
+
 ## What a failure can mean
 
 A failed connection does not always mean the URI is wrong. Also check:
